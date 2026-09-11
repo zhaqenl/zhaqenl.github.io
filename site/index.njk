@@ -1,0 +1,48 @@
+---
+layout: base.njk
+title: Sporadic Sciolisms
+permalink: /en/index.html
+bodyClass: page-home
+---
+
+{% set lead = newest %}
+{% set leadSource = newest.source %}
+{% if not lead and excerpts.sources.length %}
+  {% set lead = excerpts.sources[0].cards[0] %}
+  {% set leadSource = excerpts.sources[0].name %}
+{% endif %}
+
+<div class="face">
+  <section class="opening" aria-labelledby="opening-h">
+    <h1 class="u-visually-hidden" id="opening-h">Sporadic Sciolisms</h1>
+
+    {% if lead %}
+    <article class="plate plate--lead">
+      <div class="entry entry--lead">
+        <p class="entry__meta">
+          <span class="entry__no">{{ lead.accession }}</span>
+          {% if lead.filed %}<span class="entry__date">{{ lead.filed }}</span>{% endif %}
+          {% if newest %}<span class="entry__state">most recent</span>{% endif %}
+        </p>
+        <div class="entry__text">
+          <div class="passage">{{ lead.html | safe }}</div>
+          <p class="entry__source">{{ leadSource }}</p>
+        </div>
+      </div>
+    </article>
+    {% endif %}
+  </section>
+
+  <section class="stack" aria-labelledby="essays-h">
+    <h2 class="stack__head" id="essays-h">Essays</h2>
+    <ul class="stack__list">
+      {% for essay in essays %}
+      <li class="stack__item">
+        <a class="stack__link" href="/en/{{ essay.slug }}/">{{ essay.title }}</a>
+        {% if essay.updated %}<span class="stack__date">{{ essay.updated }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="stack__all" href="/en/essays/">All {{ essays.length }} essays</a>
+  </section>
+</div>

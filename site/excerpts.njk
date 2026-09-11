@@ -1,0 +1,38 @@
+---
+layout: base.njk
+title: Excerpts
+permalink: /en/excerpts/index.html
+bodyClass: page-excerpts
+section: excerpts
+keywords: excerpts, quotes
+---
+
+<header class="banner banner--excerpts">
+  <h1 class="banner__title">Excerpts</h1>
+  <p class="banner__note">{{ excerpts.intro | inline | safe }}</p>
+  <p class="banner__meta">{{ excerpts.total }} entries · {{ excerpts.sources.length }} sources{% if excerpts.updated %} · last added {{ excerpts.updated }}{% endif %}</p>
+</header>
+
+<nav class="jump" aria-label="Sources">
+  <ul class="jump__list">
+    {% for source in excerpts.sources %}
+    <li><a href="#src-{{ source.nameText | slugify }}">{{ source.nameText }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<div class="plate plate--record">
+  {% for source in excerpts.sources %}
+  <section class="group" id="src-{{ source.nameText | slugify }}">
+    <h2 class="source">{{ source.nameHtml | safe }}</h2>
+    <ul class="entries">
+      {% for card in source.cards %}
+      <li class="entry">
+        <p class="entry__meta"><span class="entry__no">{{ card.accession }}</span>{% if card.filed %}<span class="entry__date">{{ card.filed }}</span>{% endif %}</p>
+        <div class="entry__text">{{ card.html | safe }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

@@ -1,2 +1,13 @@
 *.*~
 *~
+node_modules/
+_site/
+.impeccable/review/
+
+# emem-era generated output (now built by Eleventy into _site/)
+
+# Impeccable working state (decision comps, live-mode session journals, hook cache)
+.impeccable/mocks/
+.impeccable/live/
+.impeccable/hook.cache.json
+.impeccable/questions/

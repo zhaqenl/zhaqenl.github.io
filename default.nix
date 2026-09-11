@@ -1,6 +1,6 @@
 with import <nixpkgs> {};
 
-stdenv.mkDerivation {
+mkShell {
   name = "zhaqenl.github.io";
-  buildInputs = [ gnumake parallel emem ];
+  buildInputs = [ nodejs_22 ];
 }

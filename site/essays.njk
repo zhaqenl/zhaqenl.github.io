@@ -1,0 +1,32 @@
+---
+layout: base.njk
+title: Essays
+permalink: /en/essays/index.html
+bodyClass: page-essays
+section: essays
+eleventyComputed:
+  keywords: "{% for e in essays %}{{ e.keywords }}{% if not loop.last %}, {% endif %}{% endfor %}"
+---
+
+<header class="banner banner--essays">
+  <h1 class="banner__title">Essays</h1>
+  <p class="banner__note">Long-form pieces with working code in them.</p>
+  <p class="banner__meta">{{ essays.length }} essays</p>
+</header>
+
+<div class="plate plate--record">
+  <ul class="entries entries--essays">
+    {% for essay in essays %}
+    <li class="entry entry--essay">
+      <p class="entry__meta">
+        <span class="entry__no">{{ loop.index }}</span>
+        {% if essay.updated %}<span class="entry__date">{{ essay.updated }}</span>{% endif %}
+      </p>
+      <div class="entry__text">
+        <h2 class="entry__title"><a href="/en/{{ essay.slug }}/">{{ essay.title }}</a></h2>
+        {% if essay.lede %}<p class="entry__lede">{{ essay.lede }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
