@@ -10,16 +10,19 @@
     <meta property="og:type" content="article" />
     <meta property="og:url" content="{{ site.url }}{{ page.url }}" />
     <meta property="og:image" content="{{ site.ogImage }}" />
-    <meta name="theme-color" content="#1B1F24" />
+    <meta name="theme-color" content="#17191d" />
+    <meta name="color-scheme" content="dark" />
     <link rel="apple-touch-icon" sizes="180x180" href="/static/ico/apple-touch-icon.png" />
+    <link rel="icon" href="/static/ico/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/static/ico/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/static/ico/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/static/ico/favicon-16x16.png" />
     <link rel="manifest" href="/static/ico/manifest.json" />
-    <link rel="mask-icon" href="/static/ico/safari-pinned-tab.svg" color="#1B1F24" />
-    <link rel="preload" href="/static/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/static/fonts/faustina-var-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/static/fonts/azeret-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/static/css/log.css" />
+    <link rel="mask-icon" href="/static/ico/safari-pinned-tab.svg" color="#c3a6ff" />
+    <link rel="preload" href="/static/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/geist-mono-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/css/console.css" />
+    <script>document.documentElement.classList.add("js");</script>
     {% if site.ga4 %}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga4 }}"></script>
     <script>
@@ -30,43 +33,90 @@
     </script>
     {% endif %}
   </head>
-  <body class="{{ bodyClass }}"{% if section %} data-section="{{ section }}"{% endif %}>
-    <a class="skip" href="#record">Skip to the record</a>
+  <body class="{{ bodyClass }}">
+    <a class="skip" href="#book">Skip to the writing</a>
 
-    <header class="masthead">
-      <a class="wordmark" href="/en/">{{ site.name }}</a>
-      <p class="holding">{{ holding }}</p>
+    <header class="bar">
+      <a class="bar__name" href="/en/">{{ site.name }}</a>
+      <span class="bar__author">{{ site.author }}</span>
+      <nav class="bar__nav" aria-label="Sections">
+        {%- for tab in site.tabs %}
+        <a href="{{ tab.url }}"{% if page.url == tab.url or (tab.key == "essays" and bodyClass == "page-essay") %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+        {%- endfor %}
+      </nav>
     </header>
 
-    <nav class="strip" aria-label="Sections">
-      {%- for tab in site.tabs %}
-      <a class="field field--{{ tab.key }}{% if section == tab.key %} is-open{% endif %}" href="{{ tab.url }}"{% if page.url == tab.url %} aria-current="page"{% endif %}>
-        <span class="field__name">{{ tab.label }}</span>
-        {% if counts[tab.label] %}<span class="field__count">{{ counts[tab.label] }}</span>{% endif %}
-      </a>
-      {%- endfor %}
-    </nav>
+    {#- The three panels persist on every page; only their contents change. -#}
+    {% set onExcerpts = bodyClass == "page-excerpts" %}
+    {% set onEssay = bodyClass == "page-essay" %}
+    <div class="console{% if onEssay and essay.toc %} console--toc{% endif %}">
+      <aside class="pane pane--left" aria-labelledby="left-h">
+        <h2 class="pane__h" id="left-h">{% if onExcerpts %}Sources <span class="n">· {{ excerpts.sources.length }}</span>{% else %}Essays <span class="n">· {{ essays.length }}</span>{% endif %}</h2>
+        <button class="pane__toggle" type="button" aria-expanded="false" aria-controls="left-fold">
+          <span>{% if onExcerpts %}Sources{% else %}Essays{% endif %}</span>
+          <span class="n">{% if onExcerpts %}{{ excerpts.sources.length }}{% else %}{{ essays.length }}{% endif %}</span>
+        </button>
+        <div class="pane__fold" id="left-fold">
+          <div class="pane__inner">
+            {% if onExcerpts %}
+            <ul class="tree tree--sources">
+              {% for source in excerpts.sources %}
+              <li><a href="#src-{{ source.nameText | slugify }}"><span class="tree__t">{{ source.nameText }}</span><span class="n">{{ source.cards.length }}</span></a></li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <ul class="tree">
+              {% for e in essays %}
+              <li><a href="/en/{{ e.slug }}/"{% if onEssay and essay.slug == e.slug %} aria-current="page"{% elif page.url == "/en/" and featured.slug == e.slug %} class="is-open"{% endif %}><span class="tree__t">{{ e.title }}</span>{% if e.updated %}<time class="n">{{ e.updated }}</time>{% endif %}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </div>
+      </aside>
 
-    <main id="record" class="record">
-      {{ content | safe }}
-    </main>
+      <div class="col">
+        <main id="book" class="pane pane--main">
+          {{ content | safe }}
+        </main>
 
-    <footer class="colophon">
-      <p class="colophon__row">
-        <a href="https://github.com/zhaqenl/zhaqenl.github.io">Source</a>
-        <span class="colophon__sep" aria-hidden="true">·</span>
-        <a href="mailto:zhaqenl@gmail.com">Email</a>
-        <span class="colophon__sep" aria-hidden="true">·</span>
-        <a href="https://github.com/zhaqenl">GitHub</a>
-        <span class="colophon__sep" aria-hidden="true">·</span>
-        <a href="https://gitlab.com/zhaqenl">GitLab</a>
-      </p>
-      <p class="colophon__licence">
-        <a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/deed.en"><img alt="CC0 1.0 Universal (CC0 1.0) Public Domain Dedication" class="cc" src="/pictures/cc0-88x31.png" width="88" height="31" /></a>
-        <span>This work is in the <a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">public domain.</a></span>
-      </p>
-    </footer>
+        <footer class="colophon">
+          <p class="colophon__row">
+            <a href="https://github.com/zhaqenl/zhaqenl.github.io">Source</a>
+            <span class="colophon__sep" aria-hidden="true">·</span>
+            <a href="mailto:zhaqenl@gmail.com">Email</a>
+            <span class="colophon__sep" aria-hidden="true">·</span>
+            <a href="https://github.com/zhaqenl">GitHub</a>
+            <span class="colophon__sep" aria-hidden="true">·</span>
+            <a href="https://gitlab.com/zhaqenl">GitLab</a>
+          </p>
+          <p class="colophon__licence">
+            <a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/deed.en"><img alt="CC0 1.0 Universal (CC0 1.0) Public Domain Dedication" class="cc" src="/pictures/cc0-88x31.png" width="88" height="31" /></a>
+            <span>This work is in the <a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">public domain.</a></span>
+          </p>
+        </footer>
+      </div>
 
+      {% if onEssay and essay.toc %}
+      <aside class="pane pane--right" aria-labelledby="toc-h">
+        <nav class="toc" aria-labelledby="toc-h">
+          <h2 class="pane__h" id="toc-h">Contents</h2>
+          {{ essay.toc | safe }}
+        </nav>
+      </aside>
+      {% endif %}
+    </div>
+
+    <script>
+      (function () {
+        var b = document.querySelector(".pane__toggle"), p = b && b.closest(".pane");
+        if (b) b.addEventListener("click", function () {
+          var open = b.getAttribute("aria-expanded") !== "true";
+          b.setAttribute("aria-expanded", String(open));
+          p.classList.toggle("is-open", open);
+        });
+      })();
+    </script>
     <script src="/static/js/highlight.pack.js"></script>
     <script>hljs.initHighlightingOnLoad();</script>
   </body>

@@ -1,6 +1,5 @@
 ---
 layout: base.njk
-section: essays
 pagination:
   data: essays
   size: 1
@@ -12,20 +11,8 @@ eleventyComputed:
 bodyClass: page-essay
 ---
 
-<article class="plate plate--sheet">
-  <h1 class="sheet__title">{{ essay.title }}</h1>
-  {% if essay.updated %}<p class="sheet__meta">{{ essay.updated }}</p>{% endif %}
+<article class="doc">
+  <h1 class="title">{{ essay.title }}</h1>
+  {% if essay.updated %}<p class="meta">Last updated <time>{{ essay.updated }}</time></p>{% endif %}
   <div class="prose">{{ essay.html | safe }}</div>
 </article>
-
-<nav class="sheet__nav" aria-label="Other essays">
-  <h2 class="stack__head">Other essays</h2>
-  <ul class="stack__list">
-    {% for other in essays %}{% if other.slug != essay.slug %}
-    <li class="stack__item">
-      <a class="stack__link" href="/en/{{ other.slug }}/">{{ other.title }}</a>
-      {% if other.updated %}<span class="stack__date">{{ other.updated }}</span>{% endif %}
-    </li>
-    {% endif %}{% endfor %}
-  </ul>
-</nav>

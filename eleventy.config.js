@@ -53,7 +53,7 @@ function stripHeader(text) {
    the line. git blame answers for the whole file in one call, so 115 cards
    cost one process, not 115. No git, no dates, and the cards simply omit
    them rather than showing a guess. */
-const FILED = new Intl.DateTimeFormat("en-GB", {
+const FILED_GB = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -65,6 +65,9 @@ const FILED = new Intl.DateTimeFormat("en-GB", {
    written in a different date format from the blame dates beside them. Only
    the rendering is normalised, so every date in the record's data column reads
    the same way. An unparseable string is passed through untouched. */
+/* en-GB writes September as "Sept"; every other month is three letters. */
+const FILED = { format: (d) => FILED_GB.format(d).replace("Sept", "Sep") };
+
 function filedFormat(text) {
   if (!text) return null;
   /* Parsed as UTC, because FILED formats in UTC: parsing "October 11, 2025"
@@ -215,6 +218,62 @@ function books() {
   return { ...c, cards };
 }
 
+/* The remark in the margin is always one the author actually wrote; DESIGN.md
+   forbids inventing marginalia. When a musing happens to share a significant
+   word with the copied passage it is preferred, but do not mistake that for a
+   reliable pairing: 22 aphorisms of five words each rarely overlap a single
+   passage, and in practice this usually falls through to the newest musing.
+   That fallback is the honest default, not a failure — the margin carries the
+   keeper's latest remark, and the two hands on one leaf are the point.
+   No musings, no margin: an empty margin is correct. */
+const STOPWORDS = new Set(
+  ("the a an and or but if of to in on at by for with from as is are was were " +
+   "be been being not no nor so than that this these those it its they them " +
+   "their there here when where which who whom what how why all any both each " +
+   "more most other some such only own same too very can will just don now i " +
+   "you he she we our your my me him her us do does did have has had would " +
+   "should could may might must shall into over under again further then once " +
+   "about against between through during before after above below up down out " +
+   "off one two also upon shall").split(" "),
+);
+
+/* Crude suffix stripping, so "principles" can meet "principle". Good enough
+   for matching aphorisms; not a stemmer worth the name.
+   ponytail: naive suffix rules, swap in a real stemmer only if the musings
+   corpus grows enough for the pairing to matter. */
+const stem = (w) => w.replace(/(ings|ing|ies|ied|es|ed|ly|s)$/, "");
+
+function significantWords(text) {
+  return new Set(
+    String(text)
+      .toLowerCase()
+      .replace(/<[^>]*>/g, " ")
+      .replace(/[^a-z\s'-]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3 && !STOPWORDS.has(w))
+      .map(stem),
+  );
+}
+
+function answeringHand(passage, cards) {
+  if (!cards || !cards.length) return null;
+  if (!passage) return cards[cards.length - 1];
+  const target = significantWords(passage);
+  let best = null;
+  let bestScore = 0;
+  for (const card of cards) {
+    let score = 0;
+    for (const w of significantWords(card.text || card.html)) {
+      if (target.has(w)) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = card;
+    }
+  }
+  return best || cards[cards.length - 1];
+}
+
 /* The newest accession is the site's opening moment, so it has to be true.
    It comes from the last commit that touched excerpts.md: the lines that
    commit added are the newest cards. When git cannot answer (a shallow
@@ -259,11 +318,18 @@ function newestExcerpt(data) {
   }
 }
 
+/* Not the essay's own code: shell or REPL prompt sessions ("$ ", ">>> "), and
+   text diagrams, which carry none of the punctuation code is made of. */
+const isShell = (b) => {
+  const t = b.replace(/<[^>]+>/g, "");
+  return /^(?:\$|&gt;&gt;&gt;) /m.test(t) || !/[(){}=:]/.test(t);
+};
+
 export default function (eleventyConfig) {
   /* static/css holds ~70 highlight.js themes the old builder shipped and
      nothing now references; copying the whole directory would deploy them. */
   eleventyConfig.addPassthroughCopy({
-    "static/css/log.css": "static/css/log.css",
+    "static/css/console.css": "static/css/console.css",
     "static/fonts": "static/fonts",
     "static/ico": "static/ico",
     "static/js": "static/js",
@@ -282,6 +348,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData("musings", mu);
   eleventyConfig.addGlobalData("books", bk);
   eleventyConfig.addGlobalData("newest", newest);
+  eleventyConfig.addGlobalData(
+    "answeringHand",
+    answeringHand(newest && (newest.text || newest.html), mu.cards),
+  );
 
   /* Essay order is the author's, from the existing home page listing. Titles
      and keywords come from the files themselves, never retyped here. */
@@ -305,9 +375,49 @@ export default function (eleventyConfig) {
        author's sentence mid-word. */
     const first = html.match(/<p>([\s\S]*?)<\/p>/);
     const lede = first ? first[1].replace(/<[^>]+>/g, "").trim() : null;
-    return { slug, title, keywords, updated: filedFormat(updated), lede, html };
+    /* The essay's own contents list moves to the margin, where the keeper's
+       hand belongs on a long sheet. Only four of the five essays have one;
+       the fifth simply gets no margin, which DESIGN.md says is correct. */
+    const tocMatch = html.match(
+      /<h2>\s*(?:<a name="[^"]*"><\/a>)?\s*Table of Contents\s*<\/h2>\s*(<ul>[\s\S]*?<\/ul>)\s*(?=<h2)/i,
+    );
+    const toc = tocMatch ? tocMatch[1] : null;
+    const body2 = tocMatch ? html.replace(tocMatch[0], "") : html;
+    /* The home opener shows the essay's own first code block, verbatim. */
+    /* Untagged fences name no language; letting highlight.js guess paints
+       (λa.a) as a comment, so they render as plain code instead. */
+    const code = body2.replace(/<pre><code>/g, '<pre><code class="nohighlight">');
+    /* The opener shows the essay's own first language-tagged code, skipping
+       shell fences, prompt sessions and diagrams (see isShell). */
+    const pre = (code.match(/<pre>[\s\S]*?<\/pre>/g) || []).find(
+      (b) => /language-(?!(?:sh|bash|shell|console)\b)/.test(b) && !isShell(b),
+    );
+    const t = updated ? Date.parse(`${updated} UTC`) : NaN;
+    return {
+      slug,
+      title,
+      keywords,
+      updated: filedFormat(updated),
+      updatedTime: Number.isNaN(t) ? 0 : t,
+      firstCode: pre || null,
+      lede,
+      toc,
+      html: code,
+    };
   });
   eleventyConfig.addGlobalData("essays", essays);
+
+  /* The home page opens the most recently updated essay; a tie keeps the
+     author's order, because reduce only replaces on a strictly newer date. */
+  const featured = essays.reduce((a, e) => (e.updatedTime > a.updatedTime ? e : a));
+  console.assert(
+    essays.every((e) => e.updatedTime <= featured.updatedTime) &&
+      essays.findIndex((e) => e.updatedTime === featured.updatedTime) === essays.indexOf(featured),
+    "featured essay rule broken",
+  );
+  console.assert(!featured.firstCode || !isShell(featured.firstCode), "opener shows shell setup");
+  eleventyConfig.addGlobalData("featured", featured);
+
 
   eleventyConfig.addGlobalData(
     "notFound",

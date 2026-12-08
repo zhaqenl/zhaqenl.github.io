@@ -57,7 +57,7 @@ sbcl --load quicklisp.lisp --eval '(quicklisp-quickstart:install)'
 
 After fulfilling those, run the following in sbcl:
 
-```
+```lisp
 (ql:quickload :clon)
 ```
 
@@ -109,7 +109,7 @@ our script, like the options our script supports, or if it supports one, at all!
 
 To walk through those steps in an example, here is a short program that uses Clon:
 
-```
+```lisp
 (in-package :cl-user)
 (require "asdf")
 (asdf:make :net.didierverna.clon)
@@ -135,7 +135,7 @@ to be able to use its functions. The `USE-PACKAGE` function will allow us to use
 
 After that, is a `DEFSYNOPSIS` form:
 
-```
+```lisp
 (defsynopsis (:postfix "HOST")
     (text :contents "A short program.")
   (group (:header "Options:")
@@ -149,7 +149,7 @@ it serves as the help page of the created script.
 
 Inside `MAIN`:
 
-```
+```lisp
 (defun main ()
   "Entry point"
   (make-context)
@@ -174,7 +174,7 @@ we can use to determine that.
 The first is the _explicit_ method. Here, we check via the `GETOPT` function of Clon, whether or not
 a particular option/flag is provided by the end-user, for example:
 
-```
+```lisp
 (defun main ()
   "Entry point"
   (make-context)
@@ -207,7 +207,7 @@ For this method, we’re going to use, as an example, a code snippet from
 [pelo](https://github.com/zhaqenl/pelo/blob/master/pelo.lisp#L170), which uses the
 `do-cmdline-options` macro:
 
-```
+```lisp
 (do-cmdline-options (option name value source)
     (cond ((or (string= name "b") (string= name "beep-online"))
            (setf *beep-online* t))
@@ -238,7 +238,7 @@ For that, Clon offers us the `REMAINDER` function, that gives us the ability to 
 non-option arguments located in the command-line. In
 [pelo](https://github.com/zhaqenl/pelo/blob/master/pelo.lisp#L76):
 
-```
+```lisp
 (defun host-present ()
   "Check if host is provided."
   (remainder :context (make-context)))
@@ -252,7 +252,7 @@ As promised, in this section, we’re going to discuss the only difference betwe
 can clearly see the important difference between exclusively utilizing an explicit approach to
 getting the command-line arguments, versus utilizing both explicit and sequential approaches:
 
-```
+```lisp
 (defun mksum (&rest args)
     "The top-level function"
     (cond ((and (get-opt "s") (get-opt "t") (remainder))

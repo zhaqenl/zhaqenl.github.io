@@ -3,14 +3,10 @@ layout: base.njk
 title: About
 permalink: /en/about/index.html
 bodyClass: page-about
-section: about
 ---
 {% set keywords = about.keywords %}
 
-<header class="banner banner--about">
-  <h1 class="banner__title">{{ site.author }}</h1>
-</header>
-
-<article class="plate plate--sheet">
+<article class="doc">
+  <h1 class="title">{{ site.author }}</h1>
   <div class="prose">{{ about.html | safe }}</div>
 </article>

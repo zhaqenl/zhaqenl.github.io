@@ -3,25 +3,21 @@ layout: base.njk
 title: Books
 permalink: /en/books/index.html
 bodyClass: page-books
-section: books
 keywords: book, books, recommendation, recommendations
 ---
 
-<header class="banner banner--books">
-  <h1 class="banner__title">Books</h1>
-  <p class="banner__note">{{ books.intro | inline | safe }}</p>
-  <p class="banner__meta">{{ books.cards.length }} entries{% if books.updated %} · last added {{ books.updated }}{% endif %}</p>
-</header>
+<h1 class="title">Books</h1>
+<p class="note">{{ books.intro | inline | safe }}</p>
+<p class="meta">{{ books.cards.length }} entries{% if books.updated %} · last added <time>{{ books.updated }}</time>{% endif %}</p>
 
-<div class="plate plate--record">
-  <ul class="entries entries--books">
-    {% for card in books.cards %}
-    <li class="entry entry--book">
-      <p class="entry__meta"><span class="entry__no">{{ card.accession }}</span>{% if card.filed %}<span class="entry__date">{{ card.filed }}</span>{% endif %}</p>
-      <div class="entry__text">
-        {% if card.url %}<a class="entry__book" href="{{ card.url }}">{{ card.title }}</a>{% else %}<span class="entry__book">{{ card.title }}</span>{% endif %}
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
-</div>
+<ol class="entries">
+  {% for card in books.cards %}
+  <li class="entry">
+    <span class="n entry__no">{{ card.accession }}</span>
+    <div class="entry__body">
+      <p>{% if card.url %}<a href="{{ card.url }}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}</p>
+      {% if card.filed %}<time class="n entry__date">{{ card.filed }}</time>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>

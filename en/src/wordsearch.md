@@ -103,7 +103,7 @@ we will be utilizing version 2.7 of Python.
 Download this [file](https://www.python.org/ftp/python/2.7.15/Python-2.7.15.tgz) then extract. After
 extraction, go inside the extracted directory then run the following:
 
-```
+```bash
 $ ./configure
 $ make
 $ make install
@@ -216,7 +216,7 @@ The purpose of this function is to return a list whose elements are lines of str
 us the ability to index individual elements of the grid through accessing them by their row and
 column indices:
 
-```
+```python
 >>> grid = 'dogg oogo gogd'
 >>> matrix = matrixify(grid, ' ')
 ['dogg', 'oogo', 'gogd']
@@ -227,7 +227,7 @@ column indices:
 
 ##### <a name="coordChar"></a> coord\_char
 
-```
+```python
 def coord_char(coord, matrix):
     row_index, column_index = coord
     return matrix[row_index][column_index]
@@ -236,7 +236,7 @@ def coord_char(coord, matrix):
 Given a coordinate ((row\_index, column\_index) structure) and the matrix where this coordinate is
 supposedly located in, this function returns the element located at that row and column:
 
-```
+```python
 >>> matrix
 ['dogg', 'oogo', 'gogd']
 >>> coord_char((0, 2), matrix)
@@ -265,7 +265,7 @@ word so we used an empty string separator.
 
 ##### <a name="base"></a> find\_base\_match
 
-```
+```python
 def find_base_match(char, matrix):
 
     base_matches = [(row_index, column_index)
@@ -280,7 +280,7 @@ The value of `base_matches` above is computed by a `list comprehension`. A list 
 just another way of constructing a list, albeit a more concise one. The above list comprehension is
 roughly equivalent to the following:
 
-```
+```python
 base_matches = []
 
 for row_index, row in enumerate(matrix):
@@ -295,7 +295,7 @@ because the counter’s value could correspond to either the row or column indic
 To show that the above code indeed scrolls through the individual characters of `grid`, let’s modify
 the body of our `for` loop in order to display the characters and their corresponding coordinates:
 
-```
+```python
 >>> for row_index, row in enumerate(matrix):
 ...    for column_index, column in enumerate(row):
 ...        print column, (row_index, column_index)
@@ -338,7 +338,7 @@ The function returns an empty list! This means, that inside the encompassing fun
 
 ##### <a name="neighbors"></a> matched\_neighbors
 
-```
+```python
 def matched_neighbors(coord, char, matrix, row_length, col_length):
     row_num, col_num = coord
     neighbors_coords = [(row, column)
@@ -360,7 +360,7 @@ adjacent coordinate matches the `char` argument!
 Inside `neighbors_coords`, we’re trying to create a list of all the coordinates adjacent the one we
 gave, but with some conditions to further filter the resulting coordinate:
 
-```
+```python
 [(row, column)
   for row in xrange(row_num - 1,
                     row_num + 2)
@@ -410,7 +410,7 @@ This function returns a list of the adjacent coordinates that match the given ch
 
 ##### <a name="completeLine"></a> complete\_line
 
-```
+```python
 def complete_line(base_coord, targ_coord, word_len, row_length,
                   col_len):
     if word_len == 2:
@@ -512,7 +512,7 @@ coordinate, then I add the difference to the second coordinate to arrive at the 
 
 Now, back to the function:
 
-```
+```python
 def complete_line(base_coord, targ_coord, word_len, row_length,
                   col_len):
     if word_len == 2:
@@ -568,7 +568,7 @@ it returns an empty list because the last coordinate of the created list went ou
 
 ##### <a name="completeMatch"></a> complete\_match
 
-```
+```python
 def complete_match(word, matrix, base_match, word_len, row_len,
                    col_len):
     new = (complete_line(base, n, word_len, row_len, col_len)
@@ -604,7 +604,7 @@ I then put the following statement in the first part of the generator comprehens
 
 The above generator comprehension is roughly equivalent to:
 
-```
+```python
 for base in base_match:
     for n in matched_neighbors(base, word[1], matrix, row_len,
                                col_len):
@@ -621,7 +621,7 @@ coordinates that, when converted to its word counterpart, match the original wor
 Attempting to find the word `dog` inside our matrix returns a list of lists containing matched
 coordinates:
 
-```
+```python
 >>> base_match = find_base_match('dog'[0], matrix)
 >>> core.complete_match('dog', matrix, base_match, 3, 3, 4)
 [[(0, 0), (0, 1), (0, 2)], [(0, 0), (1, 0), (2, 0)],
@@ -631,7 +631,7 @@ coordinates:
 
 ##### <a name="helper"></a> find\_matches
 
-```
+```python
 def find_matches(word, grid, separator='\n'):
     word_len = len(word)
     matrix = matrixify(grid, separator)
@@ -661,7 +661,7 @@ inside `grid`. For general purposes, I defined four variables:
 
 After the variables, we will do some sanity checks:
 
-```
+```python
 if column_len < word_len > row_len or not base_matches:
         return []
 elif word_len == 1:
@@ -678,7 +678,7 @@ processing.
 
 Given `dog`, the string chain `dogg oogo gogd`, and the `' '` separator as arguments:
 
-```
+```python
 >>> find_matches('dog', 'dogg oogo gogd', ' ')
 [[(0, 0), (0, 1), (0, 2)], [(0, 0), (1, 0), (2, 0)],
 [(0, 0), (1, 1), (2, 2)], [(2, 3), (1, 3), (0, 3)]]

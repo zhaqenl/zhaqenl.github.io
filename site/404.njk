@@ -2,10 +2,11 @@
 layout: base.njk
 title: Not found
 permalink: /404.html
+bodyClass: page-404
 eleventyExcludeFromCollections: true
 ---
 
-<article class="plate plate--sheet">
-  <h1 class="sheet__title">Not found</h1>
+<article class="doc">
+  <h1 class="title">Not found</h1>
   <div class="prose">{{ notFound | safe }}</div>
 </article>

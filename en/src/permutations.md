@@ -60,7 +60,7 @@ then perform an _or_ bitwise operator, which is `|` in python, which will now re
 With that being said, one of the possible applications of the bitshift operators and the usage of a
 bitmask value, is the generation of permutations. An example is be the following Python program:
 
-```
+```python
 def permutations():
     global running
     global characters
@@ -105,7 +105,7 @@ what we’ll need to append to `RUNNING`, to get closer to our next permutation.
 Inside `PERMUTATIONS()`, the first three `GLOBAL` statements are to reference the previously
 mentioned outside variables, inside the function:
 
-```
+```python
 global running
 global characters
 global bitmask
@@ -115,7 +115,7 @@ Immediately after that, is a condition, which checks if the length of the accumu
 `RUNNING` is equal to the length of the placeholder `CHARACTERS`, and if satisfied, means that we
 now have a ready permutation to be printed:
 
-```
+```python
 if len(running) == len(characters):
         print(''.join(running))
 ```
@@ -125,7 +125,7 @@ before we’re able to output its contents.
 
 For that, we go to the `ELSE` clause of the program:
 
-```
+```python
 else:
         for i in xrange(len(characters)):
             if ((bitmask >> i) & 1) == 0:
