@@ -1,7 +1,7 @@
 Excerpts
 ========
 
-<div class="center">Last updated: October 11, 2025</div>
+<div class="center">Last updated: December 8, 2026</div>
 
 The page consists of excerpts from readings and people alike that just hit home.
 
@@ -46,6 +46,15 @@ The page consists of excerpts from readings and people alike that just hit home.
 
 - Perfection is achieved not when there is nothing more to add, but when there
   is nothing left to subtract.
+
+
+##### Arthur Schopenhauer, The Wisdom of Life
+
+
+- Every miserable fool who has nothing at all of which he can be proud adopts,
+  as a last resource, pride in the nation to which he belongs; he is ready and
+  glad to defend all its faults and follies tooth and nail, thus reimbursing
+  himself for his own inferiority.
 
 
 ##### Ben Patrick
